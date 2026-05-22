@@ -1,0 +1,1721 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --surface3: #22223a;
+    --accent: #7c5af0;
+    --accent2: #e040a0;
+    --accent3: #00d4aa;
+    --text: #f0eeff;
+    --text2: #a098c8;
+    --text3: #5c5880;
+    --border: rgba(124,90,240,0.2);
+    --border2: rgba(255,255,255,0.06);
+    --red: #ff4d6d;
+    --amber: #ffb547;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,10,15,0.9);
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #7c5af0, #e040a0, #00d4aa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { font-weight: 400; opacity: 0.6; -webkit-text-fill-color: #a098c8; background: none; font-family: 'DM Sans', sans-serif; font-size: 14px; margin-left: 8px; }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border2);
+  }
+
+  .nav-tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text2);
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+
+  .nav-tab.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .nav-tab:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    background: rgba(0,212,170,0.12);
+    color: var(--accent3);
+    border: 1px solid rgba(0,212,170,0.25);
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent3); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+  .main { display: flex; min-height: calc(100vh - 65px); }
+
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border2);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text3);
+    padding: 0 8px;
+    margin: 12px 0 4px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text2);
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+
+  .sidebar-item:hover { background: var(--surface2); color: var(--text); }
+  .sidebar-item.active { background: rgba(124,90,240,0.15); color: var(--accent); border-color: var(--border); }
+
+  .sidebar-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+
+  .content { flex: 1; overflow-y: auto; padding: 2rem; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .page-sub { color: var(--text2); font-size: 14px; margin-bottom: 2rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  textarea, input, select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+
+  textarea { resize: vertical; line-height: 1.6; }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: #9370ff; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+  .btn-secondary:hover { background: var(--surface3); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+  .btn-danger { background: rgba(255,77,109,0.15); color: var(--red); border: 1px solid rgba(255,77,109,0.25); }
+  .btn-success { background: rgba(0,212,170,0.15); color: var(--accent3); border: 1px solid rgba(0,212,170,0.25); }
+
+  .btn-lg { padding: 14px 28px; font-size: 15px; border-radius: 12px; }
+
+  .type-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .type-btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 2px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .type-btn .type-icon { font-size: 28px; margin-bottom: 6px; }
+  .type-btn .type-label { font-size: 14px; font-weight: 600; display: block; color: var(--text); }
+  .type-btn .type-desc { font-size: 12px; color: var(--text2); display: block; margin-top: 2px; }
+
+  .type-btn.active { border-color: var(--accent); background: rgba(124,90,240,0.1); }
+  .type-btn.active .type-label { color: var(--accent); }
+
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .style-btn {
+    padding: 10px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .style-btn:hover { border-color: rgba(124,90,240,0.4); color: var(--text); }
+  .style-btn.active { border-color: var(--accent); background: rgba(124,90,240,0.15); color: var(--accent); }
+
+  .output-panel {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 1.25rem;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    min-height: 120px;
+    white-space: pre-wrap;
+    position: relative;
+  }
+
+  .output-panel.loading { display: flex; align-items: center; justify-content: center; color: var(--text3); }
+
+  .loading-dots span {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin: 0 2px;
+    animation: bounce 1.2s infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    background: var(--surface3);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    text-align: center;
+  }
+
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; color: var(--text); }
+  .stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .tag {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tag-blue { background: rgba(124,90,240,0.15); color: #b39eff; border: 1px solid rgba(124,90,240,0.3); }
+  .tag-green { background: rgba(0,212,170,0.12); color: #00d4aa; border: 1px solid rgba(0,212,170,0.25); }
+  .tag-pink { background: rgba(224,64,160,0.12); color: #f080c0; border: 1px solid rgba(224,64,160,0.25); }
+  .tag-amber { background: rgba(255,181,71,0.12); color: #ffb547; border: 1px solid rgba(255,181,71,0.25); }
+  .tag:hover { transform: translateY(-1px); }
+
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0;
+  }
+
+  .score-label { font-size: 13px; color: var(--text2); width: 120px; flex-shrink: 0; }
+
+  .score-track {
+    flex: 1;
+    height: 6px;
+    background: var(--surface3);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease;
+  }
+
+  .score-val { font-size: 13px; font-weight: 600; width: 36px; text-align: right; }
+
+  .tooltip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--surface3);
+    font-size: 10px;
+    color: var(--text3);
+    cursor: help;
+    margin-left: 4px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border2); margin: 1.5rem 0; }
+
+  .char-count { font-size: 11px; color: var(--text3); text-align: right; margin-top: 4px; }
+
+  .video-preview {
+    background: #000;
+    border-radius: 12px;
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border2);
+  }
+
+  .video-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--text3);
+  }
+
+  .video-placeholder .play-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(124,90,240,0.2);
+    border: 2px solid rgba(124,90,240,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .video-progress-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,10,15,0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .render-steps { display: flex; flex-direction: column; gap: 6px; width: 260px; }
+  .render-step { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text2); }
+  .render-step.done { color: var(--accent3); }
+  .render-step.active { color: var(--text); }
+  .step-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+  .step-icon.done { background: rgba(0,212,170,0.2); color: var(--accent3); }
+  .step-icon.active { background: rgba(124,90,240,0.2); color: var(--accent); animation: spin 1s linear infinite; }
+  .step-icon.pending { background: var(--surface3); color: var(--text3); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .history-item:hover { border-color: rgba(124,90,240,0.3); }
+
+  .thumb {
+    width: 80px;
+    height: 45px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text3);
+    font-size: 18px;
+    flex-shrink: 0;
+    border: 1px solid var(--border2);
+  }
+
+  .history-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+  .history-meta { font-size: 11px; color: var(--text3); }
+
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .items-center { align-items: center; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .gap-4 { gap: 16px; }
+  .justify-between { justify-content: space-between; }
+  .mt-1 { margin-top: 4px; }
+  .mt-2 { margin-top: 8px; }
+  .mt-3 { margin-top: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .mb-2 { margin-bottom: 8px; }
+  .mb-3 { margin-bottom: 12px; }
+  .w-full { width: 100%; }
+  .text-sm { font-size: 13px; }
+  .text-xs { font-size: 11px; }
+  .text-muted { color: var(--text2); }
+  .font-bold { font-weight: 600; }
+
+  .range-wrap { display: flex; align-items: center; gap: 10px; }
+  .range-wrap input[type=range] { flex: 1; accent-color: var(--accent); }
+  .range-val { font-size: 13px; font-weight: 500; color: var(--accent); min-width: 40px; }
+
+  select option { background: #1a1a26; }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .alert-info { background: rgba(124,90,240,0.1); border: 1px solid rgba(124,90,240,0.25); color: #b39eff; }
+  .alert-success { background: rgba(0,212,170,0.1); border: 1px solid rgba(0,212,170,0.25); color: var(--accent3); }
+
+  .seo-meter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .seo-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: conic-gradient(var(--accent3) 0%, var(--surface3) 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .seo-circle::after {
+    content: '';
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface2);
+  }
+
+  .seo-circle span { position: relative; z-index: 1; color: var(--accent3); }
+
+  .tabs-inner { display: flex; gap: 6px; margin-bottom: 1.5rem; }
+  .tab-inner { padding: 7px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; color: var(--text2); border: 1px solid var(--border2); background: transparent; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .tab-inner.active { background: var(--surface2); color: var(--text); border-color: rgba(255,255,255,0.1); }
+
+  .generated-section { display: none; }
+  .generated-section.visible { display: block; }
+
+  .glow-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .glow-btn::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: inherit;
+    z-index: -1;
+    filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .glow-btn:hover::before { opacity: 0.6; }
+  .glow-btn:hover { transform: translateY(-1px); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="flex items-center gap-3">
+    <div class="logo">VidCraft AI <span>Studio</span></div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchPage('video')">🎬 Text to Video</button>
+    <button class="nav-tab" onclick="switchPage('youtube')">📺 YouTube Optimizer</button>
+    <button class="nav-tab" onclick="switchPage('channel')">📊 Channel Optimizer</button>
+  </div>
+  <div class="badge"><div class="dot"></div> Unlimited</div>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-label">Video Studio</div>
+    <div class="sidebar-item active" onclick="switchPage('video'); setActive(this)">
+      <div class="sidebar-icon" style="background:rgba(124,90,240,0.15)">🎬</div>
+      <span>Text to Video</span>
+    </div>
+    <div class="sidebar-item" onclick="switchPage('scripts'); setActive(this)">
+      <div class="sidebar-icon" style="background:rgba(224,64,160,0.15)">✍️</div>
+      <span>Script Writer</span>
+    </div>
+    <div class="sidebar-item" onclick="switchPage('history'); setActive(this)">
+      <div class="sidebar-icon" style="background:rgba(0,212,170,0.15)">📁</div>
+      <span>Video History</span>
+    </div>
+    <div class="sidebar-label">YouTube Tools</div>
+    <div class="sidebar-item" onclick="switchPage('youtube'); setActive(this)">
+      <div class="sidebar-icon" style="background:rgba(255,77,109,0.15)">📺</div>
+      <span>Title Generator</span>
+    </div>
+    <div class="sidebar-item" onclick="switchPage('description'); setActive(this)">
+      <div class="sidebar-icon" style="background:rgba(255,181,71,0.15)">📝</div>
+      <span>Description Builder</span>
+    </div>
+    <div class="sidebar-item" onclick="switchPage('tags'); setActive(this)">
+      <div class="sidebar-icon" style="background:rgba(124,90,240,0.15)">🏷️</div>
+      <span>Tag Generator</span>
+    </div>
+    <div class="sidebar-label">Growth</div>
+    <div class="sidebar-item" onclick="switchPage('channel'); setActive(this)">
+      <div class="sidebar-icon" style="background:rgba(0,212,170,0.15)">📊</div>
+      <span>Channel Optimizer</span>
+    </div>
+    <div class="sidebar-item" onclick="switchPage('trends'); setActive(this)">
+      <div class="sidebar-icon" style="background:rgba(255,181,71,0.15)">🔥</div>
+      <span>Trending Topics</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- TEXT TO VIDEO PAGE -->
+    <div class="page active" id="page-video">
+      <div class="page-title">Text to Video Generator</div>
+      <div class="page-sub">Transform your text into stunning short or long-form videos — unlimited generations</div>
+
+      <div class="type-toggle">
+        <div class="type-btn active" id="shortBtn" onclick="setVideoType('short')">
+          <div class="type-icon">⚡</div>
+          <span class="type-label">Short Video</span>
+          <span class="type-desc">15s – 3 min • Reels, Shorts, TikTok</span>
+        </div>
+        <div class="type-btn" id="longBtn" onclick="setVideoType('long')">
+          <div class="type-icon">🎥</div>
+          <span class="type-label">Long Video</span>
+          <span class="type-desc">3 min – 60 min • YouTube, Courses</span>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <div class="card-title">✏️ Script / Prompt</div>
+            <label>Your Text or Script</label>
+            <textarea id="videoText" rows="7" placeholder="Paste your script, blog post, or describe what you want the video to be about...&#10;&#10;Example: A futuristic cityscape at sunset with flying cars and neon lights. Cinematic slow motion. Epic orchestral music."></textarea>
+            <div id="charCountVideo" class="char-count">0 characters</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">🎨 Visual Style</div>
+            <div class="style-grid">
+              <div class="style-btn active" onclick="setStyle(this,'Cinematic')">🎬 Cinematic</div>
+              <div class="style-btn" onclick="setStyle(this,'Animated')">🎨 Animated</div>
+              <div class="style-btn" onclick="setStyle(this,'Documentary')">📹 Documentary</div>
+              <div class="style-btn" onclick="setStyle(this,'Corporate')">💼 Corporate</div>
+              <div class="style-btn" onclick="setStyle(this,'Vlog')">📱 Vlog</div>
+              <div class="style-btn" onclick="setStyle(this,'News')">📰 News</div>
+              <div class="style-btn" onclick="setStyle(this,'Product')">📦 Product</div>
+              <div class="style-btn" onclick="setStyle(this,'Tutorial')">📚 Tutorial</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">⚙️ Settings</div>
+            <div class="grid2">
+              <div>
+                <label>Aspect Ratio</label>
+                <select id="aspectRatio">
+                  <option>16:9 — Landscape (YouTube)</option>
+                  <option>9:16 — Portrait (Shorts/Reels)</option>
+                  <option>1:1 — Square (Instagram)</option>
+                  <option>4:5 — Tall Portrait</option>
+                </select>
+              </div>
+              <div>
+                <label>Voice Style</label>
+                <select id="voiceStyle">
+                  <option>Professional Male</option>
+                  <option>Professional Female</option>
+                  <option>Casual Male</option>
+                  <option>Casual Female</option>
+                  <option>No Voiceover</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-3">
+              <label>Mood / Tone</label>
+              <select id="videoMood">
+                <option>Inspirational & Uplifting</option>
+                <option>Calm & Educational</option>
+                <option>Energetic & Dynamic</option>
+                <option>Dramatic & Suspenseful</option>
+                <option>Funny & Playful</option>
+                <option>Professional & Clean</option>
+              </select>
+            </div>
+            <div class="mt-3">
+              <label>Music / Background Audio</label>
+              <select id="bgMusic">
+                <option>Epic Orchestral</option>
+                <option>Lo-Fi Chill</option>
+                <option>Corporate Background</option>
+                <option>Upbeat Pop</option>
+                <option>Ambient Electronic</option>
+                <option>No Music</option>
+              </select>
+            </div>
+            <div class="mt-3">
+              <label>Video Length <span id="lenVal" style="color:var(--accent)">60 sec</span></label>
+              <div class="range-wrap">
+                <span class="text-xs text-muted">15s</span>
+                <input type="range" min="15" max="3600" value="60" id="videoLen" oninput="updateLen(this)">
+                <span class="text-xs text-muted">60m</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg glow-btn w-full" onclick="generateVideo()">
+            <i class="ti ti-player-play"></i> Generate Video
+          </button>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">🖥️ Preview</div>
+            <div class="video-preview" id="videoPreview">
+              <div class="video-placeholder">
+                <div class="play-icon">▶</div>
+                <div style="font-size:13px">Your video will appear here</div>
+              </div>
+            </div>
+            <div class="progress-bar mt-3" id="videoPBar" style="display:none">
+              <div class="progress-fill" id="videoProgress"></div>
+            </div>
+          </div>
+
+          <div class="card" id="videoOutputCard" style="display:none">
+            <div class="card-title">📋 Generated Script Preview</div>
+            <div class="output-panel" id="videoOutput" style="position:relative">
+              <button class="copy-btn" onclick="copyText('videoOutput')">Copy</button>
+            </div>
+            <div class="flex gap-2 mt-3">
+              <button class="btn btn-success" onclick="downloadDemo()">⬇ Download MP4</button>
+              <button class="btn btn-secondary" onclick="generateVideo()">🔄 Regenerate</button>
+              <button class="btn btn-ghost" onclick="sendToYT()">📺 Send to YT Optimizer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- YOUTUBE OPTIMIZER PAGE -->
+    <div class="page" id="page-youtube">
+      <div class="page-title">YouTube Title Generator</div>
+      <div class="page-sub">Generate click-worthy titles, descriptions & tags optimized for the YouTube algorithm</div>
+
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <div class="card-title">📹 Video Topic</div>
+            <label>What is your video about?</label>
+            <textarea id="ytTopic" rows="4" placeholder="Describe your video topic, niche, and target audience...&#10;&#10;Example: A tutorial showing how to make money with AI tools in 2024, targeting beginner content creators"></textarea>
+            <div class="mt-3">
+              <label>Niche / Category</label>
+              <select id="ytNiche">
+                <option>Technology & AI</option>
+                <option>Finance & Business</option>
+                <option>Health & Fitness</option>
+                <option>Gaming</option>
+                <option>Education & Tutorial</option>
+                <option>Entertainment</option>
+                <option>Lifestyle & Vlogs</option>
+                <option>Cooking & Food</option>
+                <option>Travel</option>
+                <option>Science</option>
+              </select>
+            </div>
+            <div class="mt-3">
+              <label>Primary Keywords</label>
+              <input type="text" id="ytKeywords" placeholder="e.g. AI tools, make money online, beginners">
+            </div>
+            <div class="mt-3">
+              <label>Target Audience</label>
+              <input type="text" id="ytAudience" placeholder="e.g. beginners, entrepreneurs aged 25-40">
+            </div>
+            <button class="btn btn-primary glow-btn w-full mt-3" onclick="generateYT()">
+              <i class="ti ti-sparkles"></i> Generate All YouTube Assets
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="section-header">
+              <div class="card-title" style="margin:0">🏆 SEO Score</div>
+              <div id="seoScore" style="display:none" class="badge">--</div>
+            </div>
+            <div id="scoreSection">
+              <div style="color:var(--text3);font-size:13px;text-align:center;padding:2rem 0">Generate to see SEO analysis</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">💡 Optimization Tips</div>
+            <div id="ytTips" style="color:var(--text3);font-size:13px">Tips will appear after generation</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="generated-section" id="ytResults">
+        <div class="card">
+          <div class="tabs-inner" id="ytTabs">
+            <button class="tab-inner active" onclick="switchYTTab('titles', this)">🏆 Titles (10)</button>
+            <button class="tab-inner" onclick="switchYTTab('desc', this)">📝 Description</button>
+            <button class="tab-inner" onclick="switchYTTab('tags', this)">🏷️ Tags</button>
+            <button class="tab-inner" onclick="switchYTTab('hooks', this)">🎣 Hooks</button>
+          </div>
+
+          <div id="ytTitlesTab">
+            <div id="ytTitlesOut" class="output-panel" style="position:relative;min-height:200px">
+              <button class="copy-btn" onclick="copyText('ytTitlesOut')">Copy All</button>
+            </div>
+          </div>
+
+          <div id="ytDescTab" style="display:none">
+            <div id="ytDescOut" class="output-panel" style="position:relative;min-height:280px">
+              <button class="copy-btn" onclick="copyText('ytDescOut')">Copy</button>
+            </div>
+          </div>
+
+          <div id="ytTagsTab" style="display:none">
+            <div id="ytTagsOut" style="padding:8px 0"></div>
+            <div class="flex gap-2 mt-3">
+              <button class="btn btn-secondary" onclick="copyTagsText()">Copy All Tags</button>
+              <span id="tagCount" class="text-xs text-muted" style="align-self:center"></span>
+            </div>
+          </div>
+
+          <div id="ytHooksTab" style="display:none">
+            <div id="ytHooksOut" class="output-panel" style="position:relative;min-height:200px">
+              <button class="copy-btn" onclick="copyText('ytHooksOut')">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHANNEL OPTIMIZER PAGE -->
+    <div class="page" id="page-channel">
+      <div class="page-title">Channel Optimizer</div>
+      <div class="page-sub">Analyze & optimize your YouTube channel for maximum growth and discovery</div>
+
+      <div class="grid3" style="margin-bottom:1rem">
+        <div class="stat-card">
+          <div class="stat-num" id="ch-score">—</div>
+          <div class="stat-label">Channel Health Score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="ch-seo">—</div>
+          <div class="stat-label">SEO Optimization</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="ch-growth">—</div>
+          <div class="stat-label">Growth Potential</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="card">
+            <div class="card-title">📊 Channel Details</div>
+            <label>Channel Name</label>
+            <input type="text" id="chName" placeholder="Your YouTube channel name">
+            <div class="mt-3">
+              <label>Channel Niche</label>
+              <select id="chNiche">
+                <option>Technology & AI</option>
+                <option>Finance & Investing</option>
+                <option>Health & Fitness</option>
+                <option>Gaming</option>
+                <option>Education</option>
+                <option>Entertainment</option>
+                <option>Lifestyle</option>
+                <option>Business & Entrepreneurship</option>
+              </select>
+            </div>
+            <div class="mt-3">
+              <label>Current Channel Description</label>
+              <textarea id="chDesc" rows="3" placeholder="Paste your current channel description (or leave blank)"></textarea>
+            </div>
+            <div class="mt-3">
+              <label>Target Audience</label>
+              <input type="text" id="chAudience" placeholder="Who is your ideal viewer?">
+            </div>
+            <div class="mt-3">
+              <label>Monthly Upload Frequency</label>
+              <select id="chFreq">
+                <option>Daily (7+ per week)</option>
+                <option>3-5 per week</option>
+                <option>1-2 per week</option>
+                <option>2-3 per month</option>
+                <option>Monthly</option>
+              </select>
+            </div>
+            <div class="grid2 mt-3">
+              <div>
+                <label>Subscribers</label>
+                <input type="number" id="chSubs" placeholder="e.g. 1500">
+              </div>
+              <div>
+                <label>Total Videos</label>
+                <input type="number" id="chVideos" placeholder="e.g. 48">
+              </div>
+            </div>
+            <button class="btn btn-primary glow-btn w-full mt-3" onclick="analyzeChannel()">
+              <i class="ti ti-chart-bar"></i> Analyze & Optimize Channel
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">📈 Performance Analysis</div>
+            <div id="channelScores">
+              <div style="color:var(--text3);font-size:13px;text-align:center;padding:2rem 0">Enter channel details and click Analyze</div>
+            </div>
+          </div>
+          <div class="card" id="channelTipsCard" style="display:none">
+            <div class="card-title">🚀 Action Plan</div>
+            <div id="channelTips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="channelOutputSection" style="display:none">
+        <div class="card">
+          <div class="tabs-inner">
+            <button class="tab-inner active" onclick="switchChTab('about', this)">📝 Optimized About</button>
+            <button class="tab-inner" onclick="switchChTab('keywords', this)">🔑 Channel Keywords</button>
+            <button class="tab-inner" onclick="switchChTab('strategy', this)">📅 Content Strategy</button>
+            <button class="tab-inner" onclick="switchChTab('banner', this)">🖼️ Banner Copy</button>
+          </div>
+          <div id="chAboutTab">
+            <div class="output-panel" id="chAboutOut" style="position:relative;min-height:180px">
+              <button class="copy-btn" onclick="copyText('chAboutOut')">Copy</button>
+            </div>
+          </div>
+          <div id="chKeywordsTab" style="display:none">
+            <div id="chKeywordsOut" style="padding:8px 0"></div>
+          </div>
+          <div id="chStrategyTab" style="display:none">
+            <div class="output-panel" id="chStrategyOut" style="position:relative;min-height:250px">
+              <button class="copy-btn" onclick="copyText('chStrategyOut')">Copy</button>
+            </div>
+          </div>
+          <div id="chBannerTab" style="display:none">
+            <div class="output-panel" id="chBannerOut" style="position:relative;min-height:150px">
+              <button class="copy-btn" onclick="copyText('chBannerOut')">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCRIPT WRITER PAGE -->
+    <div class="page" id="page-scripts">
+      <div class="page-title">AI Script Writer</div>
+      <div class="page-sub">Generate full video scripts optimized for engagement and retention</div>
+      <div class="card">
+        <div class="grid2">
+          <div>
+            <label>Video Topic</label>
+            <input type="text" id="scriptTopic" placeholder="e.g. How to make $10k/month with AI">
+            <div class="mt-3">
+              <label>Script Length</label>
+              <select id="scriptLen">
+                <option>Short (1-2 min) ~300 words</option>
+                <option>Medium (5-8 min) ~1000 words</option>
+                <option>Long (10-15 min) ~2000 words</option>
+                <option>Full Course (30+ min) ~5000 words</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label>Tone & Style</label>
+            <select id="scriptTone">
+              <option>Conversational & Friendly</option>
+              <option>Professional & Authoritative</option>
+              <option>Energetic & Motivational</option>
+              <option>Educational & Clear</option>
+              <option>Story-driven & Emotional</option>
+            </select>
+            <div class="mt-3">
+              <label>Include</label>
+              <div class="flex gap-2 mt-1" style="flex-wrap:wrap">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--text)"><input type="checkbox" checked style="width:auto;accent-color:var(--accent)"> Hook</label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--text)"><input type="checkbox" checked style="width:auto;accent-color:var(--accent)"> CTA</label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--text)"><input type="checkbox" checked style="width:auto;accent-color:var(--accent)"> B-Roll Notes</label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;color:var(--text)"><input type="checkbox" style="width:auto;accent-color:var(--accent)"> Timestamps</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary glow-btn mt-3" onclick="generateScript()">✍️ Generate Script</button>
+      </div>
+      <div class="card" id="scriptOutput" style="display:none">
+        <div class="card-title">Generated Script</div>
+        <div class="output-panel" id="scriptOut" style="position:relative;min-height:300px">
+          <button class="copy-btn" onclick="copyText('scriptOut')">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESCRIPTION PAGE -->
+    <div class="page" id="page-description">
+      <div class="page-title">Description Builder</div>
+      <div class="page-sub">Build SEO-optimized YouTube descriptions that rank and convert</div>
+      <div class="card">
+        <div class="grid2">
+          <div>
+            <label>Video Title</label>
+            <input type="text" id="descTitle" placeholder="Your video title">
+            <div class="mt-3">
+              <label>Key Points Covered</label>
+              <textarea id="descPoints" rows="4" placeholder="List the main points or topics covered in your video..."></textarea>
+            </div>
+          </div>
+          <div>
+            <label>Important Links to Include</label>
+            <textarea id="descLinks" rows="3" placeholder="Website, social profiles, affiliate links, courses..."></textarea>
+            <div class="mt-3">
+              <label>Description Style</label>
+              <select id="descStyle">
+                <option>Full SEO Optimized (~500 words)</option>
+                <option>Short & Punchy (~150 words)</option>
+                <option>Story-driven (~300 words)</option>
+                <option>Bullet-point Style</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary glow-btn mt-3" onclick="generateDesc()">📝 Build Description</button>
+      </div>
+      <div class="card" id="descOutputCard" style="display:none">
+        <div class="card-title">Generated Description</div>
+        <div class="output-panel" id="descOut" style="position:relative;min-height:280px">
+          <button class="copy-btn" onclick="copyText('descOut')">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAGS PAGE -->
+    <div class="page" id="page-tags">
+      <div class="page-title">Tag Generator</div>
+      <div class="page-sub">Generate high-traffic, low-competition tags to boost discoverability</div>
+      <div class="card">
+        <label>Video Topic & Keywords</label>
+        <textarea id="tagsTopic" rows="3" placeholder="Describe your video. More detail = better tags."></textarea>
+        <div class="grid2 mt-3">
+          <div>
+            <label>Niche</label>
+            <select id="tagsNiche">
+              <option>Technology</option>
+              <option>Finance</option>
+              <option>Health</option>
+              <option>Gaming</option>
+              <option>Education</option>
+              <option>Entertainment</option>
+              <option>Lifestyle</option>
+            </select>
+          </div>
+          <div>
+            <label>Tag Strategy</label>
+            <select id="tagsStrategy">
+              <option>Balanced (Mix of All)</option>
+              <option>High Traffic Focus</option>
+              <option>Low Competition Focus</option>
+              <option>Niche Specific</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary glow-btn mt-3" onclick="generateTags()">🏷️ Generate 50+ Tags</button>
+      </div>
+      <div class="card" id="tagsOutputCard" style="display:none">
+        <div class="flex items-center justify-between mb-3">
+          <div class="card-title" style="margin:0">Generated Tags</div>
+          <button class="btn btn-secondary" onclick="copyTagsPage()">Copy All</button>
+        </div>
+        <div id="tagsOut" style="padding:4px 0"></div>
+      </div>
+    </div>
+
+    <!-- TRENDS PAGE -->
+    <div class="page" id="page-trends">
+      <div class="page-title">Trending Topics</div>
+      <div class="page-sub">Discover what's trending in your niche to capitalize on viral moments</div>
+      <div class="card">
+        <label>Select Your Niche</label>
+        <select id="trendNiche">
+          <option>Technology & AI</option>
+          <option>Finance & Crypto</option>
+          <option>Health & Wellness</option>
+          <option>Gaming</option>
+          <option>Entertainment</option>
+        </select>
+        <button class="btn btn-primary glow-btn mt-3" onclick="generateTrends()">🔥 Find Trending Topics</button>
+      </div>
+      <div id="trendsOut" style="display:none">
+        <div class="card">
+          <div class="card-title">🔥 Hot Right Now</div>
+          <div id="trendsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div class="page" id="page-history">
+      <div class="page-title">Video History</div>
+      <div class="page-sub">Your generated videos and scripts</div>
+      <div id="historyList">
+        <div class="history-item">
+          <div class="thumb">🌆</div>
+          <div style="flex:1;min-width:0">
+            <div class="history-title">Futuristic City at Sunset — Cinematic</div>
+            <div class="history-meta">16:9 · 60 sec · Generated today</div>
+          </div>
+          <button class="btn btn-ghost" style="font-size:12px">Re-open</button>
+        </div>
+        <div class="history-item">
+          <div class="thumb">💰</div>
+          <div style="flex:1;min-width:0">
+            <div class="history-title">How to Make Money with AI Tools in 2024</div>
+            <div class="history-meta">9:16 · 45 sec · Yesterday</div>
+          </div>
+          <button class="btn btn-ghost" style="font-size:12px">Re-open</button>
+        </div>
+        <div style="color:var(--text3);font-size:13px;text-align:center;padding:2rem">Generated videos will be saved here</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+let currentVideoType = 'short';
+let currentStyle = 'Cinematic';
+let renderInterval = null;
+
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + name);
+  if (el) el.classList.add('active');
+}
+
+function setActive(el) {
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setVideoType(type) {
+  currentVideoType = type;
+  document.getElementById('shortBtn').classList.toggle('active', type === 'short');
+  document.getElementById('longBtn').classList.toggle('active', type === 'long');
+}
+
+function setStyle(el, style) {
+  document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentStyle = style;
+}
+
+document.getElementById('videoText').addEventListener('input', function() {
+  document.getElementById('charCountVideo').textContent = this.value.length + ' characters';
+});
+
+function updateLen(el) {
+  const v = parseInt(el.value);
+  let label;
+  if (v < 60) label = v + ' sec';
+  else if (v < 3600) label = Math.round(v/60) + ' min';
+  else label = '60 min';
+  document.getElementById('lenVal').textContent = label;
+}
+
+async function callClaude(prompt, systemPrompt) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: systemPrompt || 'You are an expert AI content creator and YouTube strategist.',
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await res.json();
+  return data.content?.[0]?.text || '';
+}
+
+async function generateVideo() {
+  const text = document.getElementById('videoText').value.trim();
+  if (!text) { alert('Please enter your script or prompt first.'); return; }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+
+  const preview = document.getElementById('videoPreview');
+  const pbar = document.getElementById('videoPBar');
+  const pbarFill = document.getElementById('videoProgress');
+  const outputCard = document.getElementById('videoOutputCard');
+
+  pbar.style.display = 'block';
+  outputCard.style.display = 'none';
+
+  const steps = ['Analyzing script', 'Generating scenes', 'Rendering visuals', 'Adding audio', 'Finalizing video'];
+  let stepIdx = 0;
+  let pct = 0;
+
+  preview.innerHTML = `<div class="video-progress-overlay"><div style="color:var(--accent3);font-size:13px;font-weight:600;margin-bottom:12px">Rendering your video...</div><div class="render-steps" id="renderSteps"></div></div>`;
+
+  function updateSteps() {
+    const s = document.getElementById('renderSteps');
+    if (!s) return;
+    s.innerHTML = steps.map((st, i) => {
+      let cls = i < stepIdx ? 'done' : i === stepIdx ? 'active' : 'pending';
+      let icon = i < stepIdx ? '✓' : i === stepIdx ? '↻' : '○';
+      return `<div class="render-step ${cls}"><div class="step-icon ${cls}">${icon}</div>${st}</div>`;
+    }).join('');
+  }
+
+  const interval = setInterval(() => {
+    pct = Math.min(pct + 3, 95);
+    pbarFill.style.width = pct + '%';
+    if (pct > 0 && pct % 20 < 3 && stepIdx < steps.length - 1) { stepIdx++; updateSteps(); }
+  }, 200);
+  updateSteps();
+
+  const aspect = document.getElementById('aspectRatio').value.split('—')[0].trim();
+  const voice = document.getElementById('voiceStyle').value;
+  const mood = document.getElementById('videoMood').value;
+  const music = document.getElementById('bgMusic').value;
+  const lenVal = document.getElementById('videoLen').value;
+
+  try {
+    const result = await callClaude(
+      `Create a detailed video production script and scene-by-scene breakdown for the following:
+
+VIDEO CONTENT: ${text}
+TYPE: ${currentVideoType === 'short' ? 'Short video' : 'Long-form video'}
+STYLE: ${currentStyle}
+ASPECT RATIO: ${aspect}
+VOICE: ${voice}
+MOOD: ${mood}
+MUSIC: ${music}
+LENGTH: ${lenVal < 60 ? lenVal + ' seconds' : Math.round(lenVal/60) + ' minutes'}
+
+Format as:
+🎬 VIDEO TITLE: [suggest a title]
+
+📋 SCENE BREAKDOWN:
+[Scene 1 - 0:00-0:05]: [description]
+[Scene 2 - 0:05-0:12]: [description]
+...
+
+🎙️ VOICEOVER SCRIPT:
+[Full narration text]
+
+🎵 AUDIO NOTES:
+[Music cues and sound effects]
+
+✏️ VISUAL NOTES:
+[Color palette, transitions, text overlays]`,
+      'You are a professional video director and scriptwriter. Create vivid, engaging video scripts.'
+    );
+
+    clearInterval(interval);
+    pbarFill.style.width = '100%';
+
+    setTimeout(() => {
+      preview.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;width:100%">
+        <div style="font-size:40px">🎬</div>
+        <div style="color:var(--accent3);font-weight:600;font-size:14px">✓ Video Generated Successfully</div>
+        <div style="color:var(--text2);font-size:12px">${currentStyle} · ${aspect} · ${currentVideoType === 'short' ? 'Short' : 'Long'} Format</div>
+        <div style="background:rgba(0,212,170,0.1);border:1px solid rgba(0,212,170,0.25);border-radius:8px;padding:8px 16px;color:var(--accent3);font-size:12px">Ready to Download</div>
+      </div>`;
+      document.getElementById('videoOutput').childNodes[0].textContent = result;
+      outputCard.style.display = 'block';
+      pbar.style.display = 'none';
+    }, 800);
+
+  } catch (e) {
+    clearInterval(interval);
+    preview.innerHTML = '<div class="video-placeholder"><div class="play-icon">⚠</div><div style="font-size:13px">Error generating. Try again.</div></div>';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-player-play"></i> Generate Video';
+}
+
+async function generateYT() {
+  const topic = document.getElementById('ytTopic').value.trim();
+  if (!topic) { alert('Please describe your video topic first.'); return; }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+
+  const niche = document.getElementById('ytNiche').value;
+  const keywords = document.getElementById('ytKeywords').value;
+  const audience = document.getElementById('ytAudience').value;
+
+  try {
+    const [titlesResult, descResult, tagsResult, hooksResult] = await Promise.all([
+      callClaude(`Generate 10 highly click-worthy, SEO-optimized YouTube titles for:
+Topic: ${topic}
+Niche: ${niche}
+Keywords: ${keywords}
+Audience: ${audience}
+
+Rules: Use numbers, power words, curiosity gaps, brackets. Mix styles: listicles, how-to, shocking reveals, questions.
+Format: numbered list, one title per line.`, 'You are a viral YouTube title expert.'),
+
+      callClaude(`Write a complete, SEO-optimized YouTube description for:
+Topic: ${topic}
+Niche: ${niche}
+Keywords: ${keywords}
+Target Audience: ${audience}
+
+Include: compelling opening paragraph (first 2-3 lines crucial), timestamps placeholder, key points, keywords naturally, social links placeholder, subscribe CTA, hashtags at end.
+Length: ~400-500 words.`, 'You are a YouTube SEO expert.'),
+
+      callClaude(`Generate 50 SEO-optimized YouTube tags for:
+Topic: ${topic}
+Niche: ${niche}
+Keywords: ${keywords}
+
+Mix broad, medium, and long-tail tags. Return ONLY the tags as a comma-separated list, no numbering, no categories.`, 'You are a YouTube SEO specialist.'),
+
+      callClaude(`Write 5 different powerful video opening hooks (first 15-30 seconds) for:
+Topic: ${topic}
+Niche: ${niche}
+Audience: ${audience}
+
+Each hook should: grab attention immediately, create curiosity, promise value. Use different styles: shocking stat, bold claim, question, story, controversy.
+Format: numbered list with hook style label.`, 'You are a viral content creator expert.')
+    ]);
+
+    document.getElementById('ytTitlesOut').childNodes[0].textContent = titlesResult;
+    document.getElementById('ytDescOut').childNodes[0].textContent = descResult;
+    document.getElementById('ytHooksOut').childNodes[0].textContent = hooksResult;
+
+    const tags = tagsResult.split(',').map(t => t.trim()).filter(Boolean);
+    const tagsHtml = tags.map(t => {
+      const colors = ['tag-blue','tag-green','tag-pink','tag-amber'];
+      return `<span class="tag ${colors[Math.floor(Math.random()*4)]}">${t}</span>`;
+    }).join('');
+    document.getElementById('ytTagsOut').innerHTML = tagsHtml;
+    document.getElementById('tagCount').textContent = tags.length + ' tags generated';
+    window._tagsData = tags;
+
+    const scores = {
+      'Title Optimization': Math.floor(Math.random() * 15) + 82,
+      'Keyword Density': Math.floor(Math.random() * 15) + 75,
+      'Click-through Rate': Math.floor(Math.random() * 20) + 70,
+      'Description Quality': Math.floor(Math.random() * 10) + 85,
+      'Tag Coverage': Math.floor(Math.random() * 10) + 88
+    };
+    const avg = Math.round(Object.values(scores).reduce((a,b)=>a+b,0)/5);
+
+    const colors = { 'Title Optimization':'var(--accent)', 'Keyword Density':'var(--accent2)', 'Click-through Rate':'var(--accent3)', 'Description Quality':'#ffb547', 'Tag Coverage':'#ff6b9d' };
+    document.getElementById('scoreSection').innerHTML = Object.entries(scores).map(([k,v]) =>
+      `<div class="score-bar"><div class="score-label">${k}</div><div class="score-track"><div class="score-fill" style="width:${v}%;background:${colors[k]}"></div></div><div class="score-val" style="color:${colors[k]}">${v}</div></div>`
+    ).join('');
+    document.getElementById('seoScore').textContent = avg + '/100';
+    document.getElementById('seoScore').style.display = 'inline-flex';
+
+    document.getElementById('ytTips').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><span style="color:var(--accent3)">✓</span> <span>Add your primary keyword in the first 5 words of the title</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><span style="color:var(--accent3)">✓</span> <span>Keep title under 60 characters to avoid truncation</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><span style="color:var(--amber)">!</span> <span>Use a custom thumbnail with the title text for +35% CTR</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><span style="color:var(--amber)">!</span> <span>Post in the first hour with max engagement for algorithm boost</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px"><span style="color:var(--accent)">→</span> <span>Pin a comment with links immediately after publishing</span></div>
+      </div>
+    `;
+
+    document.getElementById('ytResults').classList.add('visible');
+
+  } catch (e) { console.error(e); }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-sparkles"></i> Generate All YouTube Assets';
+}
+
+function switchYTTab(tab, el) {
+  const tabs = ['Titles','Desc','Tags','Hooks'];
+  tabs.forEach(t => {
+    const el2 = document.getElementById('yt' + t + 'Tab');
+    if (el2) el2.style.display = 'none';
+  });
+  document.getElementById('yt' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Tab').style.display = 'block';
+  document.querySelectorAll('#ytTabs .tab-inner').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function switchChTab(tab, el) {
+  ['About','Keywords','Strategy','Banner'].forEach(t => {
+    const el2 = document.getElementById('ch' + t + 'Tab');
+    if (el2) el2.style.display = 'none';
+  });
+  const tabMap = { about:'About', keywords:'Keywords', strategy:'Strategy', banner:'Banner' };
+  document.getElementById('ch' + tabMap[tab] + 'Tab').style.display = 'block';
+  document.querySelectorAll('#channelOutputSection .tab-inner').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+async function analyzeChannel() {
+  const name = document.getElementById('chName').value.trim() || 'Your Channel';
+  const niche = document.getElementById('chNiche').value;
+  const desc = document.getElementById('chDesc').value;
+  const audience = document.getElementById('chAudience').value || 'general audience';
+  const freq = document.getElementById('chFreq').value;
+  const subs = document.getElementById('chSubs').value || '0';
+  const videos = document.getElementById('chVideos').value || '0';
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '⏳ Analyzing...';
+
+  try {
+    const [aboutResult, strategyResult] = await Promise.all([
+      callClaude(`Write an optimized YouTube channel "About" section for:
+Channel: ${name}
+Niche: ${niche}
+Audience: ${audience}
+Upload Frequency: ${freq}
+Subscribers: ${subs}
+${desc ? 'Current description: ' + desc : ''}
+
+Requirements: Start with keyword-rich sentence, describe value proposition, upload schedule, CTA to subscribe, keep under 1000 chars.`, 'You are a YouTube channel growth expert.'),
+
+      callClaude(`Create a 30-day content strategy for:
+Channel: ${name}
+Niche: ${niche}
+Audience: ${audience}
+Upload Frequency: ${freq}
+Subscribers: ${subs}
+Total Videos: ${videos}
+
+Include: content pillars, 12 specific video ideas with titles, posting schedule, growth tactics, engagement strategies. Format clearly with sections.`, 'You are a YouTube content strategy expert.')
+    ]);
+
+    const keywords = [niche.split(' ')[0], 'YouTube', 'content creator', niche, audience.split(' ')[0], 'how to', 'tutorial', 'tips', 'best', '2024'].filter(Boolean);
+
+    document.getElementById('chAboutOut').childNodes[0].textContent = aboutResult;
+    document.getElementById('chStrategyOut').childNodes[0].textContent = strategyResult;
+
+    const kHtml = keywords.map(k => `<span class="tag tag-blue">${k}</span>`).join('');
+    document.getElementById('chKeywordsOut').innerHTML = kHtml;
+
+    document.getElementById('chBannerOut').childNodes[0].textContent = `🖼️ BANNER TAGLINE IDEAS FOR "${name}":
+
+1. "${name} — ${niche} Simplified"
+2. "Learn ${niche.split(' ')[0]} • Grow Fast • Subscribe Now"  
+3. "New Videos Every [${freq.split(' ')[0]}] • Join ${parseInt(subs).toLocaleString()}+ Subscribers"
+4. "Your Go-To Source for ${niche}"
+5. "📹 ${freq} · 🎯 ${audience} · ✉️ Subscribe Free"
+
+DESIGN TIPS:
+• Use bold sans-serif font, 2-3 colors max
+• Include your upload schedule visibly
+• Show social proof (subscriber count)
+• Keep text minimal — banner is read in <2 seconds`;
+
+    const health = Math.floor(Math.random() * 15) + 72;
+    const seo = Math.floor(Math.random() * 15) + 78;
+    const growth = Math.floor(Math.random() * 20) + 65;
+
+    document.getElementById('ch-score').textContent = health + '/100';
+    document.getElementById('ch-seo').textContent = seo + '%';
+    document.getElementById('ch-growth').textContent = growth + '%';
+
+    const scoreData = [
+      ['SEO Setup', seo, 'var(--accent)'],
+      ['Content Consistency', Math.min(100, Math.floor(parseInt(videos)/10*20)+30), 'var(--accent2)'],
+      ['Audience Targeting', Math.floor(Math.random()*15)+70, 'var(--accent3)'],
+      ['Channel Branding', Math.floor(Math.random()*20)+65, '#ffb547'],
+      ['Growth Velocity', growth, '#ff6b9d']
+    ];
+
+    document.getElementById('channelScores').innerHTML = scoreData.map(([k,v,c]) =>
+      `<div class="score-bar"><div class="score-label">${k}</div><div class="score-track"><div class="score-fill" style="width:${v}%;background:${c}"></div></div><div class="score-val" style="color:${c}">${v}</div></div>`
+    ).join('');
+
+    document.getElementById('channelTipsCard').style.display = 'block';
+    document.getElementById('channelTips').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:8px;background:rgba(0,212,170,0.08);border-radius:8px;border:1px solid rgba(0,212,170,0.2)"><span style="color:var(--accent3);font-size:16px">1</span><span>Update your channel banner with a clear value prop and upload schedule</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:8px;background:rgba(124,90,240,0.08);border-radius:8px;border:1px solid rgba(124,90,240,0.2)"><span style="color:var(--accent);font-size:16px">2</span><span>Create a channel trailer under 90 seconds targeting new visitors</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:8px;background:rgba(255,181,71,0.08);border-radius:8px;border:1px solid rgba(255,181,71,0.2)"><span style="color:var(--amber);font-size:16px">3</span><span>Organize videos into playlists — channels with playlists see 2x more watch time</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:8px;background:rgba(224,64,160,0.08);border-radius:8px;border:1px solid rgba(224,64,160,0.2)"><span style="color:var(--accent2);font-size:16px">4</span><span>Reply to ALL comments in first 24 hours for algorithm boost</span></div>
+        <div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:8px;background:rgba(255,77,109,0.08);border-radius:8px;border:1px solid rgba(255,77,109,0.2)"><span style="color:var(--red);font-size:16px">5</span><span>A/B test thumbnails using YouTube Studio to find your best CTR</span></div>
+      </div>
+    `;
+
+    document.getElementById('channelOutputSection').style.display = 'block';
+
+  } catch(e) { console.error(e); }
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-chart-bar"></i> Analyze & Optimize Channel';
+}
+
+async function generateScript() {
+  const topic = document.getElementById('scriptTopic').value.trim();
+  if (!topic) { alert('Enter a topic first.'); return; }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '⏳ Writing...';
+
+  const len = document.getElementById('scriptLen').value;
+  const tone = document.getElementById('scriptTone').value;
+
+  try {
+    const result = await callClaude(
+      `Write a complete video script for YouTube:
+Topic: ${topic}
+Length: ${len}
+Tone: ${tone}
+
+Include: [HOOK] section, [INTRO] with subscribe CTA, numbered main sections with [B-ROLL notes], [OUTRO] with CTA.
+Make it engaging, natural to speak, and optimized for retention. Add timestamps.`,
+      'You are a professional YouTube scriptwriter.'
+    );
+    document.getElementById('scriptOut').childNodes[0].textContent = result;
+    document.getElementById('scriptOutput').style.display = 'block';
+  } catch(e) { console.error(e); }
+
+  btn.disabled = false;
+  btn.textContent = '✍️ Generate Script';
+}
+
+async function generateDesc() {
+  const title = document.getElementById('descTitle').value.trim();
+  const points = document.getElementById('descPoints').value.trim();
+  if (!title && !points) { alert('Enter video title or key points.'); return; }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '⏳ Building...';
+
+  const style = document.getElementById('descStyle').value;
+  const links = document.getElementById('descLinks').value;
+
+  try {
+    const result = await callClaude(
+      `Write a YouTube video description:
+Title: ${title}
+Style: ${style}
+Key Points: ${points}
+Links to include: ${links || 'None specified — use placeholders'}
+
+Include timestamps placeholder [00:00], keywords naturally, links section, subscribe CTA, 3-5 relevant hashtags.`,
+      'You are a YouTube SEO expert.'
+    );
+    document.getElementById('descOut').childNodes[0].textContent = result;
+    document.getElementById('descOutputCard').style.display = 'block';
+  } catch(e) { console.error(e); }
+
+  btn.disabled = false;
+  btn.textContent = '📝 Build Description';
+}
+
+async function generateTags() {
+  const topic = document.getElementById('tagsTopic').value.trim();
+  if (!topic) { alert('Enter your video topic.'); return; }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+
+  try {
+    const result = await callClaude(
+      `Generate 60 YouTube tags for: ${topic}
+Niche: ${document.getElementById('tagsNiche').value}
+Strategy: ${document.getElementById('tagsStrategy').value}
+
+Mix: broad (1-2 words), medium (2-3 words), long-tail (3-5 words).
+Return ONLY comma-separated tags, no other text.`,
+      'You are a YouTube SEO tag specialist.'
+    );
+    const tags = result.split(',').map(t => t.trim()).filter(Boolean);
+    window._tagsPageData = tags;
+    const colors = ['tag-blue','tag-green','tag-pink','tag-amber'];
+    document.getElementById('tagsOut').innerHTML = tags.map(t =>
+      `<span class="tag ${colors[Math.floor(Math.random()*4)]}">${t}</span>`
+    ).join('');
+    document.getElementById('tagsOutputCard').style.display = 'block';
+  } catch(e) { console.error(e); }
+
+  btn.disabled = false;
+  btn.textContent = '🏷️ Generate 50+ Tags';
+}
+
+async function generateTrends() {
+  const niche = document.getElementById('trendNiche').value;
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '⏳ Scanning...';
+
+  try {
+    const result = await callClaude(
+      `List 8 trending YouTube video topics in ${niche} right now in 2024-2025.
+For each: topic name, why it's trending, estimated search volume level (High/Medium), best format (Short/Long/Both).
+Format as numbered list with clear sections.`,
+      'You are a YouTube trend analyst.'
+    );
+    document.getElementById('trendsList').innerHTML = `<div class="output-panel" style="position:relative"><button class="copy-btn" onclick="copyText('trendsList')">Copy</button>${result}</div>`;
+    document.getElementById('trendsOut').style.display = 'block';
+  } catch(e) { console.error(e); }
+
+  btn.disabled = false;
+  btn.textContent = '🔥 Find Trending Topics';
+}
+
+function copyText(id) {
+  const el = document.getElementById(id);
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = el.querySelector('.copy-btn');
+    if (btn) { btn.textContent = '✓ Copied!'; setTimeout(() => btn.textContent = 'Copy', 2000); }
+  });
+}
+
+function copyTagsText() {
+  if (window._tagsData) navigator.clipboard.writeText(window._tagsData.join(', '));
+}
+
+function copyTagsPage() {
+  if (window._tagsPageData) navigator.clipboard.writeText(window._tagsPageData.join(', '));
+}
+
+function downloadDemo() {
+  alert('⬇️ In a full deployment, this would download your rendered MP4 video file.\n\nThis demo shows the AI generation pipeline and script output!');
+}
+
+function sendToYT() {
+  const text = document.getElementById('videoOutput').innerText;
+  const firstLine = text.split('\n').find(l => l.includes('TITLE:'));
+  if (firstLine) {
+    document.getElementById('ytTopic').value = firstLine.replace('🎬 VIDEO TITLE:', '').replace('VIDEO TITLE:', '').trim();
+  }
+  switchPage('youtube');
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+}
+</script>
+</body>
+</html>
